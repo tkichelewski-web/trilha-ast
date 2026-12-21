@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trilha das ASTs</title>
+<meta name="claude:search" content="Trilha gamificada de treinamento das Análises de Segurança da Tarefa (AST) e das Regras que Salvam Vidas, para o líder apresentar à equipe. Um mapa 3D low-poly da usina com áreas clicáveis leva a uma apresentação passo a passo da AST com etapas, riscos, proteções, EPIs, perguntas, emergência e lista de presença. Parecido com um learning map ou um DDS digital.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--g:#07583C;--lg:#B3DD64;--y:#FDB952;--r:#DF4636;--bg:#EEF3F2;--pn:#FFFFFF;--ink:#14302B;--mut:#5C716C;--ln:#D3DEDB;--soft:#E4EEEB}
+:root[data-skin=dark]{color-scheme:dark;--bg:#0C2226;--pn:#12323A;--ink:#E7F1EE;--mut:#9DB5AF;--ln:#23474F;--soft:#173E46}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Open Sans',system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:fixed;inset:0 0 auto;z-index:20;background:#07583C;color:#fff;border-bottom:3px solid #B3DD64;display:flex;align-items:center;gap:10px;padding:8px 18px;min-height:62px;flex-wrap:wrap;box-shadow:0 4px 18px #0003}
+:root[data-skin=dark] .top{background:#0A3A30}
+.logo{height:38px;width:auto;margin-right:4px}
+.brand{display:flex;flex-direction:column;line-height:1.15;margin-right:auto;padding-left:16px;border-left:1px solid #ffffff40}
+.brand b{font-size:18px;color:#fff;font-weight:800;letter-spacing:.2px}
+.brand span{font-size:12px;color:#B3DD64;font-weight:600}
+.top .chip{border:1px solid #ffffff38;background:#ffffff14;color:#fff;border-radius:999px;padding:7px 14px;min-height:38px;display:inline-flex;align-items:center;gap:7px;transition:background .15s}
+.top .chip:hover{background:#ffffff26}
+.top .chip svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.seg{display:flex;background:#00000026;border-radius:999px;padding:3px;border:1px solid #ffffff30}
+.seg .chip{border:0;background:transparent;min-height:32px;padding:5px 14px}
+.seg .chip.on{background:#B3DD64;color:#07583C;font-weight:800}
+.chip{border:1px solid var(--ln);background:var(--soft);padding:6px 10px;font-size:13px;font-weight:600;min-height:36px;border-radius:0}
+.chip.on{background:var(--g);color:#fff;border-color:var(--g)}
+@media(max-width:700px){.logo{height:26px}.brand span{display:none}.brand b{font-size:15px}.top .chip .tx{display:none}.top{padding:6px 10px}}
+</style>
+<header class="top" id="top">
+  <img class="logo" id="logo" src="logo_branco.png" alt="VIDAS · Usina Santa Adélia"><div class="brand"><b>Trilha das ASTs</b><span>Usina Santa Adélia · SSMA · Processo VIDAS</span></div>
+  <div class="seg" id="unit" aria-label="Unidade"><button class="chip on" data-u="JB">JB</button><button class="chip" data-u="PB">PB</button></div>
+  <button class="chip" id="skinBtn" aria-label="Alternar tema"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="tx">Tema escuro</span></button>
+  <button class="chip" id="tourBtn"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/></svg><span class="tx">Guia de uso</span></button>
+</header>
+
+<style>
+#map{position:fixed;inset:0;background:linear-gradient(#cfe8d8,#eef6e8)}
+:root[data-skin=dark] #map{background:linear-gradient(#0a2024,#17383c)}
+#map canvas{display:block;touch-action:none}
+.lbl{position:absolute;left:0;top:0;transform-origin:50% 100%;pointer-events:auto;background:var(--pn);border:1px solid var(--ln);border-left:4px solid var(--g);padding:5px 10px 6px;box-shadow:0 4px 14px #0002;white-space:nowrap;cursor:pointer;text-align:left}
+.lbl small{display:block;font-size:11px;font-weight:700;color:var(--mut)}
+.lbl strong{font-size:14px}
+.lbl.rsv{border-left-color:var(--r)}
+.lbl:hover{background:var(--soft)}
+.intro{position:fixed;left:14px;top:82px;z-index:5;max-width:380px;background:var(--pn);border:1px solid var(--ln);padding:14px 16px;box-shadow:0 6px 20px #0002}
+.intro h1{font-size:24px;line-height:1.15;margin:0 0 6px;font-weight:800}
+.intro p{margin:0;color:var(--mut);font-size:14px}
+.stats{display:flex;gap:18px;margin-top:10px;border-top:1px solid var(--ln);padding-top:10px}
+.stats div{font-size:12px;color:var(--mut)}.stats b{display:block;font-size:22px;color:var(--ink);line-height:1.1}
+.zoom{position:fixed;right:14px;bottom:14px;z-index:5;display:flex;flex-direction:column}
+.zoom button{width:44px;height:44px;border:1px solid var(--ln);background:var(--pn);font-size:22px;font-weight:700}
+.zoom button+button{border-top:0}
+.hint{position:fixed;left:14px;bottom:14px;z-index:5;font-size:12px;color:var(--mut);background:var(--pn);border:1px solid var(--ln);padding:4px 10px}
+@media(max-width:700px){.intro{left:8px;right:8px;max-width:none;top:auto;bottom:66px;padding:10px 12px}.intro h1{font-size:19px}.hint{display:none}}
+</style>
+<div id="map" aria-label="Mapa 3D da usina"></div>
+<section class="intro" id="intro">
+  <h1>Cada tarefa tem a sua AST.</h1>
+  <p>Escolha a área no mapa, abra a AST da sua equipe e apresente passo a passo. No final, registre quem participou.</p>
+  <div class="stats"><div><b id="stAst">0</b>ASTs prontas</div><div><b id="stArea">0</b>áreas no mapa</div><div><b id="stPres">0</b>presenças hoje</div></div>
+</section>
+<div class="zoom"><button id="zIn" aria-label="Aproximar">+</button><button id="zOut" aria-label="Afastar">−</button></div>
+<div class="hint">Arraste para girar · role para aproximar · clique numa área</div>
+
+<style>
+.drawer{position:fixed;top:65px;right:0;bottom:0;width:min(440px,100%);z-index:15;background:var(--pn);border-left:1px solid var(--ln);box-shadow:-8px 0 24px #0003;transform:translateX(105%);transition:transform .25s;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.dh{padding:14px 16px;border-bottom:1px solid var(--ln);display:flex;gap:10px;align-items:flex-start}
+.dh h2{margin:0;font-size:20px;line-height:1.2}.dh p{margin:2px 0 0;color:var(--mut);font-size:13px}
+.x{margin-left:auto;border:1px solid var(--ln);background:var(--soft);width:40px;height:40px;font-size:20px;flex:none}
+.db{overflow:auto;padding:6px 16px 20px}
+.srch{width:100%;font-size:16px;padding:9px 10px;border:1px solid var(--ln);background:var(--bg);color:var(--ink);margin:8px 0}
+.sec{margin-top:12px}
+.sec h3{font-size:13px;margin:0 0 4px;color:var(--mut)}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--ln)}
+.row .c{font-weight:700;font-size:12px;color:var(--g);width:58px;flex:none}:root[data-skin=dark] .row .c{color:var(--lg)}
+.row .t{flex:1;font-size:14px}
+.go{background:var(--g);color:#fff;border:0;padding:8px 12px;font-weight:700;font-size:13px;min-height:38px}
+.tag{font-size:11px;font-weight:700;padding:3px 7px;background:var(--soft);color:var(--mut);white-space:nowrap}
+.smp{font-size:12px;color:var(--mut);margin-top:14px}
+</style>
+<aside class="drawer" id="drawer" aria-label="ASTs da área">
+  <div class="dh"><div><h2 id="dTitle">Área</h2><p id="dSub"></p></div><button class="x" id="dClose" aria-label="Fechar">×</button></div>
+  <div class="db"><input class="srch" id="dSearch" placeholder="Buscar AST por nome ou código"><div id="dList"></div>
+  <p class="smp">As ASTs com o botão Apresentar já estão completas. As outras entram conforme forem preparadas.</p></div>
+</aside>
+
+<style>
+.pres{position:fixed;inset:0;z-index:30;background:var(--bg);display:none;grid-template-rows:auto 1fr auto}
+.pres.open{display:grid}
+.ph{background:var(--pn);border-top:4px solid var(--g);border-bottom:1px solid var(--ln);display:flex;align-items:center;gap:10px;padding:6px 12px;flex-wrap:wrap}
+.ph .ti{margin-right:auto;line-height:1.2}.ph .ti b{display:block;font-size:15px}.ph .ti span{font-size:12px;color:var(--mut)}
+.body{display:grid;grid-template-columns:minmax(0,1fr) auto;min-height:0}
+.stage{overflow:auto;padding:28px clamp(16px,4vw,56px);display:flex;flex-direction:column}
+.notes{width:320px;border-left:1px solid var(--ln);background:var(--pn);padding:16px;overflow:auto;display:none}
+.notes.on{display:block}
+.notes h4{margin:0 0 6px;font-size:13px;color:var(--mut)}
+.notes .tm{display:inline-block;background:var(--y);color:#3a2600;font-weight:700;font-size:12px;padding:2px 8px;margin-bottom:8px}
+.notes p,.notes li{font-size:14px}
+.pf{background:var(--pn);border-top:1px solid var(--ln);display:flex;align-items:center;gap:10px;padding:8px 12px}
+.dots{flex:1;display:flex;gap:4px;overflow:hidden}
+.dots i{flex:1;height:14px;background:var(--ln);background-clip:content-box;padding:4px 0;cursor:pointer}.dots i.d{background:var(--lg)}.dots i.a{background:var(--g)}
+.nav{background:var(--g);color:#fff;border:0;padding:10px 18px;font-weight:700;min-height:44px;min-width:110px}
+.nav.ghost{background:var(--soft);color:var(--ink);border:1px solid var(--ln)}
+.nav:disabled{opacity:.4;cursor:default}
+@media(max-width:900px){.notes.on{position:fixed;inset:auto 0 60px 0;width:auto;max-height:45vh;border-left:0;border-top:3px solid var(--y);z-index:3}}
+</style>
+<section class="pres" id="pres" aria-label="Apresentação da AST">
+  <div class="ph">
+    <div class="ti"><b id="pTitle">AST</b><span id="pSub"></span></div>
+    <button class="chip" id="notesBtn" aria-pressed="false">Notas do líder</button>
+    <button class="chip" id="fsBtn">Tela cheia</button>
+    <button class="chip" id="pClose">Voltar ao mapa</button>
+  </div>
+  <div class="body"><div class="stage" id="stage"></div><aside class="notes" id="notes"></aside></div>
+  <div class="pf"><button class="nav ghost" id="prev">Voltar</button><div class="dots" id="dots"></div><button class="nav" id="next">Avançar</button></div>
+</section>
+
+<style>
+.k{font-size:13px;font-weight:700;color:var(--g);margin:0 0 6px}:root[data-skin=dark] .k{color:var(--lg)}
+.big{font-size:clamp(28px,4.4vw,50px);line-height:1.08;font-weight:800;margin:0 0 14px;max-width:24ch}
+.lead{font-size:clamp(17px,1.8vw,22px);max-width:60ch;color:var(--mut);margin:0 0 18px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;flex:1}
+.hero svg{width:100%;max-height:52vh}
+.facts{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--ln);background:var(--pn);margin-top:8px}
+.facts div{padding:10px 14px;border-right:1px solid var(--ln);font-size:13px;color:var(--mut)}.facts b{display:block;color:var(--ink);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;align-items:start}
+.epi{background:var(--pn);border:1px solid var(--ln);padding:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.epi svg{width:52px;height:52px}
+.epi b{font-size:17px;line-height:1.25}
+.epi span{font-size:13px;color:var(--mut)}
+.risk{background:var(--pn);border:1px solid var(--ln);display:flex;flex-direction:column}
+.risk .rh{padding:14px 16px;display:flex;gap:10px;align-items:flex-start;border-bottom:1px solid var(--ln)}
+.risk .rh b{font-size:19px;flex:1;line-height:1.25}
+.sev{font-size:12px;font-weight:700;padding:3px 8px;white-space:nowrap}
+.sev.hi{background:var(--r);color:#fff}.sev.md{background:var(--y);color:#3a2600}
+.risk .cq{padding:8px 16px 0;font-size:14px;color:var(--mut)}
+.reveal{margin:12px 16px 16px;border:2px dashed var(--g);background:transparent;padding:14px;font-weight:700;font-size:15px;text-align:left;min-height:52px}
+.ctl{margin:12px 16px 16px;padding:0 0 0 14px;border-left:4px solid var(--lg)}
+.ctl li{font-size:16px;margin:4px 0}
+.steps{display:flex;gap:4px;margin:0 0 16px;flex-wrap:wrap}
+.steps span{font-size:12px;padding:4px 9px;background:var(--soft);color:var(--mut);font-weight:600}
+.steps span.a{background:var(--g);color:#fff}
+.rsvc{background:var(--pn);border:1px solid var(--ln);border-top:5px solid var(--r);padding:16px}
+.rsvc b{font-size:18px;display:block;margin-bottom:6px}
+.rsvc.dim{opacity:.45;border-top-color:var(--ln)}
+.rsvc span{font-size:12px;font-weight:700;color:var(--r)}
+.q{background:var(--pn);border:1px solid var(--ln);padding:16px;margin-bottom:12px}
+.q b{font-size:20px;display:block;line-height:1.3}
+.q .a{margin-top:10px;font-size:16px;border-left:4px solid var(--lg);padding-left:12px}
+.emg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.emg div{background:var(--pn);border:1px solid var(--ln);padding:18px}
+.emg b{display:block;font-size:30px;line-height:1.1;color:var(--r);font-weight:800}
+.emg span{font-size:15px}
+.chk label{display:flex;gap:12px;align-items:flex-start;background:var(--pn);border:1px solid var(--ln);padding:14px;margin-bottom:8px;font-size:17px;cursor:pointer}
+.chk input{width:24px;height:24px;flex:none;accent-color:#07583C;margin-top:2px}
+.form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1.3fr) auto;gap:8px;align-items:end;margin-bottom:12px}
+.form label{font-size:12px;font-weight:700;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+.form input{font-size:16px;padding:9px 10px;border:1px solid var(--ln);background:var(--pn);color:var(--ink)}
+table{width:100%;border-collapse:collapse;background:var(--pn);border:1px solid var(--ln)}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ln);font-size:14px}
+th{font-size:12px;color:var(--mut);background:var(--soft)}
+td button{border:1px solid var(--ln);background:var(--soft);padding:4px 8px;font-size:12px}
+.done{background:var(--g);color:#fff;padding:16px 18px;margin-top:14px;font-size:15px;display:none}
+.vplay{width:100%;max-height:62vh;background:#000;border:1px solid var(--ln)}
+.vid{flex:1;min-height:300px;background:#0d2b25;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:24px;border:1px solid var(--ln)}
+.vid .pl{width:84px;height:84px;border-radius:50%;background:var(--lg);display:grid;place-items:center}
+.vid p{max-width:46ch;color:#cfe3dc;margin:0}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero svg{max-height:30vh}.form{grid-template-columns:1fr 1fr}.form button{grid-column:1/-1}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700;color:var(--mut)}}
+</style>
+
+<style>
+.pv{position:fixed;inset:0;z-index:40;background:#0008;display:none;overflow:auto;padding:20px}
+.pv.on{display:block}
+.pvb{max-width:900px;margin:0 auto;background:#fff;color:#111}
+.pvt{display:flex;gap:8px;justify-content:flex-end;max-width:900px;margin:0 auto 10px}
+#ps{padding:28px 32px;font:12px/1.4 'Open Sans',Arial,sans-serif;color:#111}
+.psh{display:flex;justify-content:space-between;align-items:flex-end;border-top:5px solid #07583C;border-bottom:2px solid #07583C;padding:8px 0;margin-bottom:10px;font-size:14px}
+.psh b{color:#07583C;font-size:16px}.psr{font-weight:700}
+.pst{width:100%;border-collapse:collapse;margin-bottom:10px;background:#fff;border:1px solid #444}
+.pst td,.pst th{border:1px solid #444;padding:5px 7px;font-size:12px;color:#111;text-align:left}
+.pst th{background:#e6efe9;font-size:11px}
+.pst small{display:block;font-size:9px;color:#555;font-weight:700}
+.pl td{height:30px}.pl td:first-child{width:30px;text-align:center}.pl td:last-child{width:22%}
+.psn{font-size:11px;margin:4px 0 10px}.psf{font-size:9px;color:#666;margin-top:8px}
+@media print{@page{size:A4 portrait;margin:12mm}body{overflow:visible;background:#fff}body>*{display:none!important}#pv{display:block!important;position:static;background:none;padding:0}#pv .pvt{display:none}#pv .pvb{max-width:none}#ps{padding:0}}
+</style>
+<div class="pv" id="pv" aria-label="Lista de presença para impressão"><div class="pvt"><button class="chip" id="pvClose">Fechar</button><button class="nav" id="pvPrint">Imprimir</button></div><div class="pvb"><div id="ps"></div></div></div>
+
+<style>
+.tour{position:fixed;inset:0;z-index:50;display:none}
+.tour.on{display:block}
+.tour .hl{position:fixed;border:3px solid var(--y);box-shadow:0 0 0 9999px #0009;transition:all .25s}
+.tour .tc{position:fixed;background:var(--pn);border:1px solid var(--ln);border-top:4px solid var(--g);padding:14px 16px;width:min(340px,calc(100vw - 24px));box-shadow:0 10px 30px #0005}
+.tour .tc b{display:block;font-size:16px;margin-bottom:4px}
+.tour .tc p{margin:0 0 10px;font-size:14px;color:var(--mut)}
+.tour .tc div{display:flex;gap:8px;justify-content:flex-end}
+</style>
+<div class="tour" id="tour"><div class="hl" id="tHl"></div><div class="tc" id="tCard"><b id="tT"></b><p id="tP"></p><div><button class="chip" id="tSkip">Fechar</button><button class="nav" id="tNext">Próximo</button></div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- conteúdo ---------- */
+const AST17={
+ code:'JB.IND 17',rev:'00/22',unit:'Jaboticabal',setor:'Armazenagem de açúcar',local:'Ensaque e armazéns',
+ title:'Operação de empilhadeira',
+ epis:[
+  ['cinto','Cinto de segurança da empilhadeira','Sempre afivelado ao operar'],
+  ['capacete','Capacete de segurança','Contra queda de materiais'],
+  ['bota','Calçado com biqueira','Contra queda de materiais e escorregões'],
+  ['ouvido','Protetor auricular','Plug ou concha'],
+  ['oculos','Óculos de segurança','Contra partículas'],
+  ['luva','Luva de raspa ou vaqueta','Ao ajustar os garfos'],
+  ['colete','Colete ou camisa refletiva','Em todos os turnos']
+ ],
+ etapas:[
+  {n:'Andar pela área industrial',f:'Permanência nas dependências da planta industrial',r:[
+   ['Atropelamento','Dano grave irreversível','hi',['Nunca atravesse na frente ou atrás de veículo ligado, mesmo parado.','Nunca deite ou sente embaixo de veículos para descansar.','Use a faixa de pedestre e o caminho seguro.','Use colete ou camisa refletiva em todos os turnos.']],
+   ['Pontos de agarramento','Cortes, fraturas','md',['Tire relógio, correntes, pulseiras, anéis e brincos antes de começar.']],
+   ['Queda de materiais','Fraturas, pancadas','md',['Use calçado com biqueira e capacete.']],
+   ['Ruído','Perda de audição','md',['Use protetor auricular (plug ou concha).']],
+   ['Queda de nível diferente','Fraturas, torções','md',['Use calçado de segurança e segure no corrimão em escadas e rampas.']],
+   ['Partículas no rosto','Lesões nos olhos','md',['Use óculos de segurança.']]
+  ]},
+  {n:'Fazer o check list',f:'Fazer o check list da empilhadeira',r:[
+   ['Escorregão e queda','Torções, fraturas','md',['Use calçado de segurança.','Atenção ao andar perto da empilhadeira.']]
+  ]},
+  {n:'Ajustar os garfos',f:'Ajustar os garfos de acordo com as dimensões da carga',r:[
+   ['Prensagem das mãos','Cortes, fraturas','md',['Use luva de raspa ou vaqueta.','Não coloque mãos e braços na direção das partes que se movem.']],
+   ['Batida do corpo','Cortes, pancadas','md',['Use ferramenta certa e em bom estado.','Evite movimentos bruscos e preste atenção ao espaço ao redor.']]
+  ]},
+  {n:'Subir, descer e empilhar a carga',f:'Ao operar o equipamento: subir, descer e empilhar a carga',r:[
+   ['Tombamento','Amputação, dano grave irreversível','hi',['Use o cinto de segurança.','Confira se não tem ninguém na área de risco.','Confira se o peso cabe na capacidade da empilhadeira.','Nunca desça rampa de frente.','Suba e desça os garfos devagar.','Espere o sinal do engatador para içar a carga.']]
+  ]},
+  {n:'Movimentar a empilhadeira',f:'Movimentar a empilhadeira',r:[
+   ['Colisão','Dano grave irreversível','hi',['Reduza a velocidade perto do armazenamento e respeite o limite.','Ande com farol aceso e use buzina e sinal luminoso.','Nunca desça rampa de frente.','Atenção redobrada nas esquinas.','Se precisar, peça ajuda de outro colaborador nas manobras.']],
+   ['Atropelamento','Dano grave irreversível','hi',['Quem está a pé fica sempre onde quem dirige a empilhadeira consegue ver.','Sinalize a área durante a operação.','Use colete ou camisa refletiva.','Atenção redobrada nas entradas e saídas dos armazéns.']],
+   ['Ruído','Perda de audição','md',['Use protetor auricular.']],
+   ['Queda de materiais','Fraturas, pancadas','md',['Use calçado com biqueira e capacete.']]
+  ]},
+  {n:'Terminar a operação',f:'Término da operação',r:[
+   ['Quebra do equipamento','Danos materiais','md',['Baixe toda a torre e os garfos.','Puxe o freio de estacionamento e deixe os comandos em neutro.','Desligue o motor e guarde a chave no local definido.','Sinalize onde a empilhadeira ficou estacionada.']]
+  ]}
+ ],
+ rsv:[1,2,5,6,7],
+ perguntas:[
+  ['Antes de subir ou descer uma carga, o que você confere?','O peso cabe na capacidade da empilhadeira, ninguém está na área de risco e o cinto está afivelado.'],
+  ['Como se desce uma rampa com a empilhadeira?','Nunca de frente.'],
+  ['Você está a pé no armazém. Onde você fica?','Onde quem dirige a empilhadeira consegue te ver, de colete refletivo, com atenção nas entradas e saídas.'],
+  ['Terminou o turno. Como a empilhadeira fica?','Torre e garfos embaixo, freio puxado, comandos em neutro, motor desligado, chave no lugar certo e local sinalizado.']
+ ],
+ pratica:['Mostrar na empilhadeira onde fica o cinto e como afivelar','Fazer o check list junto com a equipe','Mostrar a placa de capacidade de carga','Mostrar o caminho seguro e as faixas de pedestre do armazém','Mostrar onde a chave fica guardada no fim do turno','Mostrar o ponto de encontro (portaria industrial)']
+};
+/* texto oficial: página "8 Regras que Salvam Vidas" do De Olho na Usina Santa Adélia */
+
+const TRUCK=`<svg viewBox="0 0 400 300" role="img" aria-label="Desenho de um caminhão de carroceria aberta com malas de embalagens de big bag">
+<rect x="0" y="250" width="400" height="50" fill="#B3DD64" opacity=".5"/>
+<path d="M20 230V150q0-18 18-18h52l22 98z" fill="#07583C"/><rect x="34" y="146" width="44" height="34" fill="#9FC6D3"/>
+<rect x="100" y="182" width="280" height="48" fill="#4E5A57"/><rect x="100" y="174" width="280" height="10" fill="#8A6A44"/>
+<g fill="#fff" stroke="#D2D2D2" stroke-width="3"><rect x="120" y="126" width="80" height="48" rx="6"/><rect x="214" y="126" width="80" height="48" rx="6"/><rect x="167" y="80" width="80" height="46" rx="6"/></g>
+<g fill="#FDB952"><rect x="140" y="124" width="8" height="52"/><rect x="172" y="124" width="8" height="52"/><rect x="234" y="124" width="8" height="52"/><rect x="266" y="124" width="8" height="52"/><rect x="187" y="78" width="8" height="50"/><rect x="219" y="78" width="8" height="50"/></g>
+<g fill="#14302B"><circle cx="70" cy="240" r="24"/><circle cx="270" cy="240" r="24"/><circle cx="330" cy="240" r="24"/></g><g fill="#9db5af"><circle cx="70" cy="240" r="9"/><circle cx="270" cy="240" r="9"/><circle cx="330" cy="240" r="9"/></g>
+<rect x="20" y="40" width="370" height="6" fill="#14302B"/></svg>`;
+const AST11={
+ code:'JB.IND 11',rev:'01/24',unit:'Jaboticabal',setor:'Armazenagem de açúcar',local:'Armazéns de açúcar',
+ title:'Carga e descarga de malas com big bag',hero:TRUCK,video:'JB.IND-11.mp4',videoDur:'2 min 50 s',
+ facts:[['Jaboticabal','Unidade'],['Armazéns de açúcar','Local'],['4 etapas','da tarefa'],['Com prática','no local']],
+ epis:[['capacete','Capacete de segurança','Contra queda de materiais'],['oculos','Óculos de segurança','Contra partículas'],['ouvido','Protetor auricular','Plug ou concha'],['bota','Calçado com biqueira','Contra queda de materiais'],['luva','Luva de vaqueta ou raspa','Ao mexer nas malas e na tampa'],['colete','Colete refletivo','Em todos os turnos'],['cinto','Cinto paraquedista com talabarte duplo','Em cima da carroceria, preso na linha de vida']],
+ etapas:[
+  {n:'Manobra do caminhão',f:'Manobra do caminhão no armazém',r:[['Atropelamento','Dano grave irreversível','hi',['Fique sempre onde o motorista possa ver você.','Mantenha distância do caminhão em movimento.','Só chegue perto com o caminhão parado e o motor desligado.','Calço duplo nas rodas.']]]},
+  {n:'Subir e descer do caminhão',f:'Subir ou descer do veículo',r:[['Queda de altura','Dano grave irreversível','hi',['Treinamento de trabalho em altura (NR 35) e exame em dia.','Em cima da carroceria, cinto preso na linha de vida.','Use a escada, com três pontos de apoio. Nunca pule da carroceria.','Olhe o assoalho antes. Buraco ou obstáculo? Avise o responsável da área.']]]},
+  {n:'Carregar e descarregar as malas',f:'Carga e descarga de malas',r:[['Batida no colega','Cortes, fraturas','md',['Mantenha distância segura entre uma mala e outra.','Atenção a quem está perto antes de mover a mala.']],['Prensagem das mãos','Cortes, fraturas','md',['Atenção ao abrir e fechar a tampa de entrada das malas.','Use luva.']],['Esforço físico','Dores nas costas','md',['Fique perto da mala, com um pé à frente do outro.','Segure firme com as duas mãos.','Não curve as costas e não gire o corpo com a carga.']]]},
+  {n:'Amarrar as embalagens',f:'Amarração das embalagens',r:[['Animais peçonhentos','Picada, intoxicação','md',['Olhe bem o local antes de mexer nas embalagens.','Use luva.','Não tente matar o animal.','Chame um profissional para fazer a retirada.']]]}
+ ],
+ rsv:[0,5,7],
+ perguntas:[['Quando você pode chegar perto do caminhão?','Só com o caminhão parado, o motor desligado e o calço duplo nas rodas.'],['Em cima da carroceria, onde fica o seu cinto?','Preso na linha de vida, com o talabarte.'],['Como se levanta uma mala?','Perto dela, um pé à frente do outro, segurando com as duas mãos, sem curvar as costas e sem girar o corpo.'],['Encontrou um animal peçonhento nas embalagens. O que você faz?','Não tenta matar e chama um profissional para fazer a retirada.']],
+ pratTitle:'Vamos até o armazém.',notePrat:'Leve a equipe até o armazém e faça cada item da lista no local.',
+ pratica:['Mostrar a linha de vida e como prender o talabarte','Subir e descer a escada com três pontos de apoio','Mostrar os calços e onde ficam nas rodas','Fazer o levantamento correto de uma mala','Mostrar onde ficam as luvas','Mostrar o ponto de encontro (Portaria Industrial)']
+};
+Object.assign(AST17,{hero:null,video:null,facts:[['Jaboticabal','Unidade'],['Ensaque e armazéns','Local'],['6 etapas','da tarefa'],['2 horas','com prática']],pratTitle:'Vamos até a empilhadeira.',notePrat:'Leve a equipe até a empilhadeira e faça cada item da lista no local.'});
+const ASTS={ind17:AST17,ind11:AST11};
+const RSV=[
+ ['Trabalho em altura acima de 2 metros',['Trabalhar em altura com o devido treinamento, autorização e permissão de trabalho.','Pontos de ancoragem e equipamentos (andaimes, escadas, PTA e dispositivos contra quedas) em perfeitas condições de uso.','Com cinto de segurança, os dois mosquetões do talabarte fixados a um ponto de ancoragem.']],
+ ['Direção segura',['Respeitar os limites de velocidade das rodovias, estradas e áreas internas.','Utilizar cinto de segurança.','Realizar conversões em locais apropriados.','Dirigir somente com a CNH compatível e válida.','Dirigir somente veículos em perfeitas condições e com documentação válida.','NÃO falar ao celular e/ou rádio enquanto dirige.']],
+ ['Içamento e movimentação de cargas',['Sinalizar e/ou isolar a área de içamento.','Ficar fora da área sinalizada ou isolada durante o içamento ou a movimentação da carga.','Amarrar a carga ao transportar.','Usar equipamentos, acessórios, cabos de aço, ferramentas e cintas em condições de uso.','Respeitar a capacidade nominal dos equipamentos.','Possuir capacitação específica.','Fazer a permissão de trabalho quando aplicável.']],
+ ['Álcool e outras drogas ilícitas',['NÃO trabalhar sob influência de álcool, drogas e substâncias que diminuam a aptidão ao trabalho.']],
+ ['Combate a incêndio',['Entrar ou combater incêndios somente com autorização, treinamento específico, EPIs e acompanhado da liderança da brigada de incêndio.']],
+ ['AST e Permissão de Trabalho',['Ter o treinamento nas ASTs das suas atividades dentro do mês de admissão (contratado após o dia 20: até o dia 10 do mês seguinte).','Executar as atividades conforme as recomendações da AST.','Emitir a PT no local onde a atividade será realizada.']],
+ ['Ferramentas e equipamentos: disciplina operacional',['Usar ferramentas, máquinas e equipamentos em condições de uso e para a sua devida finalidade.','Ferramentas desenvolvidas internamente devem ser projetadas por profissional habilitado, com ART.']],
+ ['Equipamento de Proteção Individual (EPI)',['Usar o EPI de acordo com o risco da atividade e para a sua devida finalidade.']]
+];
+
+const NOTES=[
+ ['5 min','Abertura',['Explique para que serve a AST: mostrar os riscos de cada etapa da tarefa e como se proteger.','Diga que é obrigação da empresa informar e do colaborador seguir (NR-01).']],
+ ['5 min','Vídeo',['Passe o vídeo inteiro sem pausar.','Depois pergunte: "O que chamou mais atenção?"']],
+ ['10 min','EPIs',['Peça para alguém mostrar cada EPI no próprio corpo.','Confira se todos estão com o EPI em bom estado.']],
+ ['15 min','Etapas e riscos',['Leia o risco e pergunte à equipe como se proteger ANTES de revelar.','Valorize quem acertar e complete o que faltar.','Use exemplos reais do armazém.']],
+ ['5 min','Regras que Salvam Vidas',['Destaque as regras que valem para esta tarefa.','Lembre que quebrar uma regra gera medida disciplinar.']],
+ ['10 min','Perguntas',['Faça a pergunta, espere a resposta da equipe e só depois revele.']],
+ ['10 min','Emergência',['Reforce o ramal 2222, o canal 7 do rádio e o ponto de encontro.']],
+ ['50 min','Prática no local',['']],
+ ['5 min','Presença',['Registre todos que participaram, próprios e terceiros.']]
+];
+const AREAS=[
+ {id:'ind',name:'Indústria',sub:'Armazém, fábrica, caldeira, destilaria',pos:[-15,0,-8.2],setores:[
+   ['Armazém de açúcar',[['IND 11','Carga e descarga de malas com big bag','ind11'],['IND 12','Dirigir veículos leves'],['IND 13','Gestão de equipes'],['IND 14','Armazenagem de big bag, armazém 01'],['IND 15','Carregamento a granel e limpeza de esteiras, armazém 02'],['IND 16','Carregamento de big bag'],['IND 17','Operação de empilhadeira','ind17'],['IND 18','Operação de ponte rolante, armazém 03'],['IND 19','Serviços administrativos'],['IND 20','Troca de cilindro de GLP']]],
+   ['Ensacamento de açúcar',[['IND 21','Limpeza do secador de açúcar'],['IND 22','Limpeza do setor de ensaque'],['IND 23','Operação de ensacamento']]],
+   ['Manutenção mecânica',[['IND 91','Operação de empilhadeira']]],
+   ['Caldeiraria',[['IND 35','Operação de empilhadeira']]]
+ ]},
+ {id:'agr',name:'Agrícola',sub:'CTT, pátio de cana, fertirrigação',pos:[21.5,0,-5.6],setores:[['CTT',[]],['Pátio de cana',[]],['Fertirrigação e vinhaça',[]],['Combate a incêndio',[]],['Transporte de pessoas',[]]]},
+ {id:'ofi',name:'Oficina automotiva',sub:'Manutenção de frota e colhedoras',pos:[8.5,0,-7.4],setores:[['Oficina automotiva',[]],['Gestão da manutenção',[]]]},
+ {id:'adm',name:'Administrativo',sub:'Suprimentos e almoxarifado',pos:[-14,0,7],setores:[['Almoxarifado',[['IND 06','Operação de empilhadeira']]]]},
+ {id:'rsv',name:'Regras que Salvam Vidas',sub:'As 8 regras, para todas as áreas',pos:[8,0,8.5],rsv:true}
+];
+
+/* ---------- estado ---------- */
+const hoje=(()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
+let S={skin:'light',unit:'JB',pres:[],slide:0,open:null,chk:[],revealed:{},answers:{},lider:{m:'',n:'',d:hoje}};
+const hot=window.claude&&window.claude.hot;
+const snap=()=>hot&&hot.snapshot&&hot.snapshot(()=>S);
+
+/* ---------- ícones EPI ---------- */
+const IC={
+ capacete:'<path d="M8 34h36v5H8z" fill="#FDB952"/><path d="M12 34c0-10 6-17 14-17s14 7 14 17z" fill="#FDB952"/><path d="M26 17v17" stroke="#07583C" stroke-width="3"/>',
+ oculos:'<rect x="6" y="20" width="17" height="12" rx="4" fill="#B3DD64" stroke="#07583C" stroke-width="3"/><rect x="29" y="20" width="17" height="12" rx="4" fill="#B3DD64" stroke="#07583C" stroke-width="3"/><path d="M23 25h6" stroke="#07583C" stroke-width="3"/>',
+ ouvido:'<path d="M12 30a14 14 0 0 1 28 0" fill="none" stroke="#07583C" stroke-width="4"/><rect x="7" y="28" width="9" height="14" rx="3" fill="#FDB952"/><rect x="36" y="28" width="9" height="14" rx="3" fill="#FDB952"/>',
+ bota:'<path d="M14 10h12v22l14 4v8H12z" fill="#07583C"/><path d="M30 34l10 2v8H30z" fill="#FDB952"/>',
+ luva:'<path d="M16 44V22h4v-8h4v6h4v-8h4v8h4v-4h4v18c0 6-4 10-10 10z" fill="#FDB952" stroke="#07583C" stroke-width="2"/>',
+ colete:'<path d="M14 10h8l4 6 4-6h8l4 34H10z" fill="#FDB952"/><path d="M12 28h28M12 35h28" stroke="#fff" stroke-width="3"/>',
+ cinto:'<rect x="8" y="22" width="36" height="9" fill="#07583C"/><rect x="20" y="18" width="12" height="17" fill="none" stroke="#FDB952" stroke-width="4"/>'
+};
+const icon=k=>`<svg viewBox="0 0 52 52" aria-hidden="true">${IC[k]||''}</svg>`;
+const FORK=`<svg viewBox="0 0 400 300" role="img" aria-label="Desenho de uma empilhadeira carregando um palete de açúcar">
+<rect x="0" y="250" width="400" height="50" fill="#B3DD64" opacity=".5"/>
+<rect x="250" y="40" width="12" height="210" fill="#5c716c"/><rect x="266" y="40" width="12" height="210" fill="#5c716c"/>
+<rect x="278" y="200" width="100" height="10" fill="#14302B"/><rect x="282" y="140" width="92" height="58" fill="#fff" stroke="#07583C" stroke-width="4"/>
+<text x="328" y="176" font-size="18" font-weight="800" fill="#07583C" text-anchor="middle" font-family="Open Sans">AÇÚCAR</text>
+<rect x="80" y="150" width="170" height="80" fill="#FDB952"/><path d="M110 150V70h120l20 80" fill="none" stroke="#14302B" stroke-width="10"/>
+<rect x="60" y="170" width="40" height="60" fill="#e0a43c"/><rect x="140" y="110" width="30" height="40" fill="#14302B"/>
+<circle cx="115" cy="240" r="28" fill="#14302B"/><circle cx="115" cy="240" r="11" fill="#9db5af"/><circle cx="215" cy="240" r="24" fill="#14302B"/><circle cx="215" cy="240" r="9" fill="#9db5af"/>
+<circle cx="236" cy="78" r="8" fill="#DF4636"/></svg>`;
+
+/* ---------- slides ---------- */
+let A=AST17;let SL=[];
+function build(){SL=[];
+SL.push({nt:0,h:()=>`<div class="hero"><div><p class="k">${esc(A.code)} · Rev. ${esc(A.rev)} · ${esc(A.setor)}</p><h2 class="big">${esc(A.title)}: os riscos de cada etapa e como se proteger.</h2><p class="lead">Hoje a gente vai conhecer a AST desta tarefa, ver os EPIs, as regras que valem aqui e praticar no local.</p>
+<div class="facts">${A.facts.map(f=>`<div><b>${esc(f[0])}</b>${esc(f[1])}</div>`).join('')}</div></div>${A.hero||FORK}</div>`});
+SL.push({nt:1,h:()=>`<p class="k">Vídeo da AST</p><h2 class="big">Veja a tarefa do começo ao fim.</h2>${A.video?`<video class="vplay" controls playsinline preload="metadata" src="${esc(A.video)}"></video>`:`<div class="vid"><b>Vídeo da ${esc(A.code)} em produção</b><p>Enquanto isso, siga para as etapas: o conteúdo é o mesmo da AST.</p></div>`}`});
+SL.push({nt:2,h:()=>`<p class="k">Equipamentos de proteção individual</p><h2 class="big">Os EPIs desta tarefa.</h2><div class="grid">${A.epis.map(e=>`<div class="epi">${icon(e[0])}<b>${esc(e[1])}</b><span>${esc(e[2])}</span></div>`).join('')}</div>`});
+A.etapas.forEach((et,i)=>SL.push({nt:3,et:i,h:()=>`<div class="steps">${A.etapas.map((x,j)=>`<span class="${j===i?'a':''}">${j+1}. ${esc(x.n)}</span>`).join('')}</div>
+<p class="k">Etapa ${i+1} de ${A.etapas.length}</p><h2 class="big">${esc(et.n)}</h2>
+<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">${et.r.map((r,k)=>{const id=i+'-'+k,op=S.revealed[id];return `<div class="risk"><div class="rh"><b>${esc(r[0])}</b><span class="sev ${r[2]}">${r[2]==='hi'?'Grave':'Atenção'}</span></div><div class="cq">Pode causar: ${esc(r[1])}</div>${op?`<ul class="ctl">${r[3].map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:`<button class="reveal" data-rv="${id}">Como se proteger? Toque para mostrar</button>`}</div>`}).join('')}</div>`}));
+SL.push({nt:4,h:()=>`<p class="k">8 Regras que Salvam Vidas</p><h2 class="big">Estas regras valem nesta tarefa.</h2><div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))">${RSV.map((r,i)=>{const on=A.rsv.includes(i),al=i===3;return `<div class="rsvc ${on||al?'':'dim'}">${on?'<span>Vale nesta tarefa</span>':al?'<span>Vale sempre</span>':''}<b>${i+1}. ${esc(r[0])}</b>${on?`<ul style="margin:6px 0 0;padding-left:18px">${r[1].slice(0,3).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`}).join('')}</div><p class="lead" style="margin-top:14px">Quebrar uma regra gera medida disciplinar, conforme o Guia da Usina Santa Adélia.</p>`});
+SL.push({nt:5,h:()=>`<p class="k">Perguntas para a equipe</p><h2 class="big">Agora é com vocês.</h2>${A.perguntas.map((q,i)=>`<div class="q"><b>${esc(q[0])}</b>${S.answers[i]?`<div class="a">${esc(q[1])}</div>`:`<button class="reveal" style="margin:10px 0 0" data-an="${i}">Mostrar resposta</button>`}</div>`).join('')}`});
+SL.push({nt:6,h:()=>`<p class="k">Procedimentos de emergência</p><h2 class="big">Se acontecer uma emergência.</h2><div class="emg"><div><b>Ramal 2222</b><span>Central de emergência. A cobrar: 9090 3209-2222</span></div><div><b>Rádio canal 7</b><span>Canal de emergência da indústria</span></div><div><b>Portaria industrial</b><span>Ponto de encontro em caso de abandono</span></div><div><b>3 toques</b><span>de 10 segundos, com 2 segundos de intervalo: a brigada vai para o ponto de encontro em frente à sala da brigada</span></div></div><p class="lead" style="margin-top:18px">Na dúvida, fale com o supervisor da área ou com a segurança do trabalho.</p>`});
+SL.push({nt:7,h:()=>`<p class="k">Prática no local</p><h2 class="big">${esc(A.pratTitle)}</h2><div class="chk">${A.pratica.map((p,i)=>`<label><input type="checkbox" data-ck="${i}" ${S.chk[i]?'checked':''}>${esc(p)}</label>`).join('')}</div>`});
+SL.push({nt:8,h:()=>`<p class="k">Lista de presença</p><h2 class="big">Quem participou hoje.</h2>
+<div class="lead" style="font-size:15px">Preencha matrícula, nome, função e área de cada participante. Terceiro sem matrícula: deixe a matrícula em branco.</div>
+<form class="form" id="lForm" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto"><label>Matrícula do líder (instrutor)<input id="lMat" inputmode="numeric" autocomplete="off" value="${esc(S.lider.m)}"></label><label>Líder<input id="lNome" autocomplete="off" value="${esc(S.lider.n)}"></label><label>Data<input id="lData" type="date" value="${esc(S.lider.d)}"></label></form>
+<form class="form" id="pForm" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1.3fr) minmax(0,1.3fr) auto"><label>Matrícula<input id="fMat" inputmode="numeric" autocomplete="off" placeholder="Ex.: 100231"></label><label>Nome<input id="fNome" autocomplete="off"></label><label>Função<input id="fFun" autocomplete="off"></label><label>Área<input id="fArea" autocomplete="off"></label><button class="nav" type="submit">Adicionar</button></form>
+<p id="fMsg" style="margin:-4px 0 10px;font-size:13px;color:var(--mut)">Depois de adicionar todos, imprima a lista e colete as assinaturas.</p>
+<table class="stack"><thead><tr><th>Matrícula</th><th>Nome</th><th>Função</th><th>Área</th><th></th></tr></thead><tbody>${S.pres.length?S.pres.map((p,i)=>`<tr><td>${esc(p.m||'Terceiro')}</td><td>${esc(p.n)}</td><td>${esc(p.f)}</td><td>${esc(p.a)}</td><td><button data-rm="${i}">Remover</button></td></tr>`).join(''):'<tr><td colspan="5" style="color:var(--mut)">Ninguém registrado ainda.</td></tr>'}</tbody></table>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="nav" id="imp">Imprimir lista de presença</button><button class="nav ghost" id="prevw">Ver como fica impressa</button></div>
+<div class="done" id="done"></div>`});
+}
+
+/* ---------- apresentação ---------- */
+const stage=$('#stage'),dots=$('#dots'),notes=$('#notes');
+function draw(){
+ const s=SL[S.slide];stage.innerHTML=s.h();stage.scrollTop=0;
+ dots.innerHTML=SL.map((_,i)=>`<i data-i="${i}" title="Ir para a tela ${i+1}" class="${i===S.slide?'a':i<S.slide?'d':''}"></i>`).join('');
+ const n=s.nt===7?['50 min','Prática no local',[A.notePrat]]:NOTES[s.nt];notes.innerHTML=`<h4>Notas do líder · ${esc(n[1])}</h4><span class="tm">${esc(n[0])}</span><ul>${n[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ul><h4 style="margin-top:14px">Texto da AST</h4><p style="color:var(--mut)">${s.et!=null?esc(A.etapas[s.et].f):'Plano de aula da '+esc(A.code)+': liderança como facilitadora, presencial, 2 h.'}</p>`;
+ $('#prev').disabled=S.slide===0;$('#next').textContent=S.slide===SL.length-1?'Fim':'Avançar';$('#next').disabled=S.slide===SL.length-1;
+ snap();
+}
+function openPres(id){id=ASTS[id]?id:'ind17';if(S.open!==id&&S.cur!==id){S.slide=0;S.chk=[];S.revealed={};S.answers={};}S.open=id;S.cur=id;A=ASTS[id];build();$('#pres').classList.add('open');$('#pTitle').textContent=A.code+' · '+A.title;$('#pSub').textContent=A.setor+' · '+A.unit;draw();running=false}
+function closePres(){S.open=null;$('#pres').classList.remove('open');running=true;loop();snap()}
+$('#prev').onclick=()=>{if(S.slide>0){S.slide--;draw()}};
+$('#next').onclick=()=>{if(S.slide<SL.length-1){S.slide++;draw()}};
+$('#pClose').onclick=closePres;
+dots.onclick=e=>{const i=e.target.dataset.i;if(i!=null){S.slide=+i;draw()}};
+$('#notesBtn').onclick=e=>{const on=notes.classList.toggle('on');e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.classList.toggle('on',on)};
+$('#fsBtn').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():$('#pres').requestFullscreen().catch(()=>{})}catch(e){}};
+addEventListener('keydown',e=>{if(!S.open||/INPUT/.test(e.target.tagName))return;if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')$('#prev').click();if(e.key==='n'||e.key==='N')$('#notesBtn').click()});
+stage.addEventListener('click',e=>{
+ const t=e.target.closest('[data-rv],[data-an],[data-rm],#imp,#prevw');if(!t)return;
+ if(t.dataset.rv){S.revealed[t.dataset.rv]=1;draw()}
+ else if(t.dataset.an){S.answers[t.dataset.an]=1;draw()}
+ else if(t.dataset.rm){S.pres.splice(+t.dataset.rm,1);draw();stat()}
+ else if(t.id==='prevw'){sheet();$('#pv').classList.add('on')}
+ else{const d=$('#done');if(!S.pres.length){d.style.display='block';d.textContent='Adicione pelo menos um participante antes de imprimir.';return}
+  sheet();try{window.print()}catch(err){}
+  d.style.display='block';d.textContent='Se a janela de impressão não abriu, é porque a visualização aqui no Claude bloqueia a impressão. Na versão do site de SSMA o botão abre a impressão normalmente. Use "Ver como fica impressa" para conferir.'}
+});
+stage.addEventListener('change',e=>{if(e.target.dataset.ck!=null){S.chk[e.target.dataset.ck]=e.target.checked;snap()}if(e.target.id==='lData'){S.lider.d=e.target.value;snap()}});
+const find=m=>null;
+stage.addEventListener('input',e=>{const id=e.target.id,v=e.target.value.trim();
+ if(id==='fMat'){const p=find(v),msg=$('#fMsg');if(p){$('#fNome').value=p[0];$('#fFun').value=p[1];$('#fArea').value=p[2];msg.textContent='Encontrado: '+p[0];msg.style.color='var(--g)'}}
+ if(id==='lMat'){S.lider.m=v;const p=find(v);if(p){S.lider.n=p[0];$('#lNome').value=p[0]}snap()}
+ if(id==='lNome'){S.lider.n=v;snap()}
+});
+stage.addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='pForm')return;const m=$('#fMat').value.trim(),n=$('#fNome').value.trim();if(!n){$('#fMsg').textContent='Informe a matrícula ou o nome.';$('#fMsg').style.color='var(--r)';return}
+ if(m&&S.pres.some(p=>p.m===m)){$('#fMsg').textContent='Essa matrícula já está na lista.';$('#fMsg').style.color='var(--r)';return}
+ S.pres.push({m,n,f:$('#fFun').value.trim(),a:$('#fArea').value.trim()});draw();stat();setTimeout(()=>$('#fMat').focus(),0)});
+function sheet(){
+ const dt=S.lider.d?S.lider.d.split('-').reverse().join('/'):'____/____/______',rows=[...S.pres];while(rows.length<Math.max(12,S.pres.length))rows.push(null);
+ $('#ps').innerHTML=`<div class="psh"><div><b>Usina Santa Adélia · SSMA</b><br>Lista de presença · Treinamento de AST</div><div class="psr">${esc(A.code)} · Rev. ${esc(A.rev)}</div></div>
+ <table class="pst"><tr><td colspan="2"><small>Treinamento</small>${esc(A.code)}: ${esc(A.title)}</td><td><small>Unidade / setor</small>${esc(A.unit)} · ${esc(A.setor)}</td></tr>
+ <tr><td><small>Data</small>${dt}</td><td><small>Carga horária</small>2 horas</td><td><small>Modalidade</small>Presencial, com prática no local</td></tr>
+ <tr><td colspan="2"><small>Instrutor (liderança)</small>${esc(S.lider.n||'')}${S.lider.m?' · mat. '+esc(S.lider.m):''}</td><td><small>Assinatura do instrutor</small>&nbsp;</td></tr></table>
+ <p class="psn">Declaro que recebi o treinamento da AST acima, conheço os riscos de cada etapa da tarefa, as medidas de controle, os EPIs obrigatórios e os procedimentos de emergência (NR-01, item 1.4.1).</p>
+ <table class="pst pl"><thead><tr><th>Nº</th><th>Matrícula</th><th>Nome</th><th>Função</th><th>Área</th><th>Assinatura</th></tr></thead><tbody>${rows.map((p,i)=>`<tr><td>${i+1}</td><td>${p?esc(p.m||'Terceiro'):''}</td><td>${p?esc(p.n):''}</td><td>${p?esc(p.f):''}</td><td>${p?esc(p.a):''}</td><td></td></tr>`).join('')}</tbody></table>
+ <p class="psf">Gerado pela Trilha das ASTs em ${new Date().toLocaleDateString('pt-BR')}.</p>`}
+$('#pvClose').onclick=()=>$('#pv').classList.remove('on');
+$('#pvPrint').onclick=()=>{try{window.print()}catch(e){}};
+
+/* ---------- gaveta ---------- */
+let cur=null;
+function openArea(a){
+ cur=a;$('#drawer').classList.add('open');$('#dTitle').textContent=a.name;$('#dSub').textContent=a.sub+' · '+S.unit;$('#dSearch').value='';$('#dSearch').style.display=a.rsv?'none':'';list();
+}
+function list(){
+ const a=cur,q=$('#dSearch').value.toLowerCase(),L=$('#dList');
+ if(a.rsv){L.innerHTML=`<div class="sec">${RSV.map((r,i)=>`<div class="row" style="align-items:flex-start"><div class="t"><b>${i+1}. ${esc(r[0])}</b><ul style="margin:4px 0 0;padding-left:18px;color:var(--mut);font-size:13px">${r[1].map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`).join('')}</div><p class="smp">Celular em movimento continua proibido em todas as dependências da usina. Cada AST mostra as regras que valem para aquela tarefa.</p>`;return}
+ if(S.unit==='PB'){L.innerHTML='<p class="smp">As ASTs de Pereira Barreto entram depois, a partir da pasta "AST que estão no SeSuite 2026".</p>';return}
+ L.innerHTML=a.setores.map(([s,asts])=>{const f=asts.filter(x=>(x[0]+' '+x[1]+' '+s).toLowerCase().includes(q));if(q&&!f.length)return'';
+  return `<div class="sec"><h3>${esc(s)}</h3>${f.length?f.map(x=>`<div class="row"><span class="c">${esc(x[0])}</span><span class="t">${esc(x[1])}</span>${x[2]?`<button class="go" data-go="${x[2]}">Apresentar</button>`:'<span class="tag">Em preparação</span>'}</div>`).join(''):'<div class="row"><span class="t" style="color:var(--mut)">ASTs a carregar da pasta</span></div>'}</div>`}).join('')||'<p class="smp">Nenhuma AST encontrada.</p>';
+}
+$('#dSearch').oninput=list;
+$('#dClose').onclick=()=>$('#drawer').classList.remove('open');
+$('#dList').onclick=e=>{const g=e.target.dataset.go;if(g){$('#drawer').classList.remove('open');openPres(g)}};
+$('#unit').onclick=e=>{const u=e.target.dataset.u;if(!u)return;S.unit=u;document.querySelectorAll('#unit .chip').forEach(b=>b.classList.toggle('on',b.dataset.u===u));if(cur)openArea(cur);snap()};
+function skin(v){S.skin=v;document.documentElement.dataset.skin=v;$('#skinBtn .tx').textContent=v==='dark'?'Tema claro':'Tema escuro';recolor&&recolor();snap()}
+$('#skinBtn').onclick=()=>skin(S.skin==='dark'?'light':'dark');
+function stat(){$('#stAst').textContent=AREAS.reduce((n,a)=>n+(a.setores||[]).reduce((m,s)=>m+s[1].filter(x=>x[2]).length,0),0);$('#stArea').textContent=AREAS.length;$('#stPres').textContent=S.pres.length;snap()}
+
+/* ---------- mapa 3D ---------- */
+let running=true,recolor=null,loop=()=>{};
+const host=$('#map');
+try{
+ const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(R.domElement);
+ const sc=new THREE.Scene();sc.fog=new THREE.Fog(0xdfeee2,55,110);
+ const cam=new THREE.PerspectiveCamera(42,1,.1,200);
+ sc.add(new THREE.HemisphereLight(0xffffff,0x6e8f4e,.75));
+ const sun=new THREE.DirectionalLight(0xffffff,.75);sun.position.set(18,30,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-30,right:30,top:30,bottom:-30});sc.add(sun);
+ const M=c=>new THREE.MeshLambertMaterial({color:c});
+ const box=(w,h,d,c,x,y,z,ry=0)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y+h/2,z);m.rotation.y=ry;m.castShadow=m.receiveShadow=true;sc.add(m);return m};
+ const cyl=(r,h,c,x,y,z,s=16)=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,s),M(c));m.position.set(x,y+h/2,z);m.castShadow=m.receiveShadow=true;sc.add(m);return m};
+
+ const plane=(w,d,c,x,z,y=.02,ry=0)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),M(c));m.rotation.x=-Math.PI/2;m.rotation.z=ry;m.position.set(x,y,z);m.receiveShadow=true;sc.add(m);return m};
+ const ground=plane(160,160,0x9ccc63,0,0,0);
+ // pátios: concreto da indústria, cascalho da agrícola
+ plane(26,17,0xd9d6cc,-14,-10,.01);plane(13,11,0xd9d6cc,8.5,-8.5,.01);plane(16,13,0xd8c7a0,21.5,-9,.01);plane(12,10,0xd9d6cc,-13,9,.01);
+ // avenida principal, rua transversal, calçadas e faixa central
+ plane(64,3.2,0x6d736f,0,0,.03);plane(3.2,44,0x6d736f,0,-2,.03);
+ plane(64,.5,0xe9e6dd,0,1.85,.035);plane(64,.5,0xe9e6dd,0,-1.85,.035);
+ for(let x=-30;x<31;x+=2.4)if(Math.abs(x)>2)plane(1.2,.14,0xFDB952,x,0,.04);
+ for(let z=-22;z<19;z+=2.4)if(Math.abs(z)>2)plane(.14,1.2,0xFDB952,0,z,.04);
+ for(let i=0;i<6;i++)plane(.45,2.6,0xffffff,4+i*.8-2.4+0.1,0,.045); // faixa de pedestre
+ // portaria de entrada com placa e logo
+ box(2.2,2.2,2.2,0xf4f6f2,29,0,4);box(2.4,.35,2.4,0x07583C,29,2.2,4);box(.25,1.1,.25,0xFDB952,28,0,2.2);
+ const bar=box(.12,.12,3.2,0xDF4636,28,1,.6);
+ const sign=new THREE.Group();const post=(x)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.25,3.2,.25),M(0x5c716c));m.position.set(x,1.6,0);m.castShadow=true;sign.add(m)};post(-2.6);post(2.6);
+ const board=new THREE.Mesh(new THREE.BoxGeometry(6.4,1.5,.2),M(0x07583C));board.position.y=3.2;board.castShadow=true;sign.add(board);
+ const logoTex=new THREE.Texture();const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=1024;c.height=240;const g=c.getContext('2d');g.fillStyle='#07583C';g.fillRect(0,0,1024,240);g.drawImage(img,40,30,944,944*img.height/img.width);logoTex.image=c;logoTex.needsUpdate=true;face.material.color.set(0xffffff)};img.src='logo_branco.png';
+ const face=new THREE.Mesh(new THREE.PlaneGeometry(6.1,1.3),new THREE.MeshBasicMaterial({map:logoTex,color:0x07583C}));face.position.set(0,3.2,.11);sign.add(face);
+ sign.position.set(19.5,0,5.6);sign.rotation.y=0.45;sc.add(sign);
+ // INDÚSTRIA: fábrica, caldeira, chaminés, silos e armazém de açúcar
+ box(11,4.5,6,0xf4f6f2,-15,0,-12);box(11.04,.8,6.04,0x07583C,-15,3.1,-12);box(11.2,.25,6.2,0xdfe3dc,-15,4.5,-12);
+ for(let i=0;i<4;i++)box(1.3,1.8,.08,0x2C4E43,-19+i*2.6,0,-8.97);
+ box(5,7,4.5,0xe9ece6,-7.5,0,-13);box(5.04,.6,4.54,0x07583C,-7.5,5.6,-13);
+ [[-5.6,-15],[-4.4,-15.2]].forEach(([x,z])=>{cyl(.45,12,0xf4f6f2,x,0,z);cyl(.47,.7,0x07583C,x,11,z);cyl(.47,.4,0xDF4636,x,10.2,z)});
+ [[-23,-15],[-20.6,-15],[-23,-12.4],[-20.6,-12.4]].forEach(([x,z])=>{cyl(1.1,4.2,0xdfe3dc,x,0,z,20);const c=new THREE.Mesh(new THREE.ConeGeometry(1.15,.8,20),M(0xcfd4cc));c.position.set(x,4.6,z);c.castShadow=true;sc.add(c)});
+ box(8,3.2,4.5,0xeef0ea,-11,0,-5);[[1,-1.15],[-1,1.15]].forEach(([s,dz])=>{const r=box(8.3,.22,2.6,0x07583C,-11,3.55,-5+dz);r.rotation.x=s*0.42;});box(8.04,.6,.1,0x07583C,-11,2.6,-2.74);
+ box(2.4,2.2,.1,0x2C4E43,-11,0,-2.72);
+ const fork=new THREE.Group();[[1,.6,.7,0xFDB952,0,.25,0],[.5,.6,.6,0x14302B,-.1,.85,0],[.08,1.4,.6,0x5c716c,.55,.25,0],[.6,.06,.5,0x14302B,.85,.3,0],[.5,.4,.5,0xffffff,.85,.55,0]].forEach(([w,h,d,c,x,y,z])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),M(c));m.position.set(x,y+h/2,z);m.castShadow=true;fork.add(m)});fork.position.set(-7,0,-2.6);sc.add(fork);
+ // OFICINA AUTOMOTIVA: galpão com portões e caminhões
+ box(8,3,4.5,0xf2f2ee,8.5,0,-10.5);box(8.04,.45,4.54,0x07583C,8.5,3,-10.5);
+ [6,8.5,11].forEach(x=>box(1.8,2.2,.1,0xFDB952,x,0,-8.2));
+ const truck=(x,z,c,ry=0)=>{const g=new THREE.Group();[[1.4,1.3,1.2,c,-1.4,.35,0],[3,1.3,1.25,0xe6e1d3,.8,.35,0],[4.6,.25,1.1,0x3b4643,0,.2,0]].forEach(([w,hh,d,col,px,py,pz])=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,hh,d),M(col));m.position.set(px,py+hh/2,pz);m.castShadow=true;g.add(m)});[-1.5,.6,1.7].forEach(px=>[-.55,.55].forEach(pz=>{const w=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,.25,12),M(0x1e2a26));w.rotation.x=Math.PI/2;w.position.set(px,.32,pz);g.add(w)}));g.position.set(x,0,z);g.rotation.y=ry;sc.add(g);return g};
+ truck(7,-5.6,0x07583C);truck(11.5,-5.6,0x07583C);
+ // AGRÍCOLA: barracão aberto, colhedoras, trator e transbordo no pátio de cascalho
+ [[15,-13],[15,-7],[28,-13],[28,-7]].forEach(([x,z])=>box(.35,3.6,.35,0x5c716c,x,0,z));
+ box(13.6,.3,6.8,0x07583C,21.5,3.6,-10);box(13.6,.12,6.8,0xB3DD64,21.5,3.9,-10);
+ const harv=(x,z)=>{box(2.6,1.4,1.6,0x07583C,x,.35,z);box(1,.9,1,0xB3DD64,x-.4,1.75,z);box(.6,.5,1.8,0xFDB952,x+1.6,.4,z);box(.3,1.8,.3,0x3b4643,x+.6,1.75,z+.5);[[x-.8,z-.85],[x+.8,z-.85],[x-.8,z+.85],[x+.8,z+.85]].forEach(([wx,wz])=>{const w=cyl(.4,.3,0x1e2a26,wx,.0,wz,12);w.rotation.x=Math.PI/2;w.position.y=.4})};
+ harv(18.5,-11.5);harv(18.5,-8.2);
+ box(1.8,1.1,1.2,0xFDB952,24,.3,-11.5);box(.8,.8,.9,0x14302B,23.5,1.4,-11.5);box(3.4,1.3,1.8,0xB3DD64,26.2,.4,-11.5);
+ box(1.8,1.1,1.2,0xFDB952,24,.3,-8.2);box(3.4,1.3,1.8,0xB3DD64,26.2,.4,-8.2);
+ // ADMINISTRATIVO com estacionamento
+ box(6.5,2.8,4,0xf6f6f2,-14,0,10);box(6.54,.4,4.04,0x07583C,-14,2.8,10);for(let i=0;i<4;i++)box(1,1,.08,0x9FC6D3,-16.4+i*1.6,1.2,7.98);
+ for(let i=0;i<5;i++){plane(.08,2,0xffffff,-11+i*1.6,5.2,.03);const car=box(1,.55,1.7,[0xffffff,0xB3DD64,0xFDB952,0x9aa7a3][i%4],-10.2+i*1.6,.15,5.2);}
+ // PRAÇA DAS REGRAS QUE SALVAM VIDAS: 8 totens em círculo
+ cyl(3.4,.18,0xe8eadf,8,0,8.5,48);cyl(2.2,.2,0xB3DD64,8,0.01,8.5,48);
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2;box(.45,1.5,.25,i%2?0xDF4636:0xFDB952,8+Math.cos(a)*2.9,0,8.5+Math.sin(a)*2.9,-a+Math.PI/2)}
+ cyl(.7,.3,0x07583C,8,.18,8.5,24);
+ // CANAVIAL só nas bordas
+ const caneG=new THREE.BoxGeometry(.07,1,.07),caneM=M(0x4f9a3a),N=7000,cane=new THREE.InstancedMesh(caneG,caneM,N),o=new THREE.Object3D();let k=0;
+ const fields=[[-34,36,-34,-22],[33,46,-22,22],[12,30,15,30]];
+ while(k<N){const f=fields[k%3],x=f[0]+Math.random()*(f[1]-f[0]),z=f[2]+Math.random()*(f[3]-f[2]),h=.9+Math.random()*.9;o.position.set(x,h/2,z);o.scale.set(1,h,1);o.rotation.set((Math.random()-.5)*.25,0,(Math.random()-.5)*.25);o.updateMatrix();cane.setMatrixAt(k++,o.matrix)}
+ cane.castShadow=true;sc.add(cane);
+ plane(70,1.4,0xd8c7a0,1,-21,.02); // carreador entre o canavial e a usina
+ // árvores alinhadas na avenida e em volta da praça
+ const tG=new THREE.IcosahedronGeometry(.85,0);const tree=(x,z)=>{cyl(.12,.8,0x7a5230,x,0,z,6);const t=new THREE.Mesh(tG,M(0x3f8f3a));t.position.set(x,1.4,z);t.scale.setScalar(.85+Math.random()*.35);t.castShadow=true;sc.add(t)};
+ for(let x=-26;x<=24;x+=5){if(Math.abs(x)>3){tree(x,2.9);if(x<-3||x>14)tree(x,-2.9)}}
+ [[3,12.5],[13,12.5],[13,4.5],[3,4.8],[-4,14],[-24,4],[-26,10],[16,16],[-5,-19],[5,-19]].forEach(([x,z])=>tree(x,z));
+ // lagoa
+ const lake=new THREE.Mesh(new THREE.CircleGeometry(4,32),M(0x9fd8de));lake.rotation.x=-Math.PI/2;lake.position.set(-24,.03,16);lake.scale.set(1.5,1,1);sc.add(lake);
+ // plataformas e etiquetas
+ const labels=AREAS.map(a=>{if(!a.rsv)cyl(.9,.25,0xffffff,a.pos[0],0,a.pos[2],28);const b=document.createElement('button');b.className='lbl'+(a.rsv?' rsv':'');b.innerHTML=`<small>${a.rsv?'Praça central':'Área'}</small><strong>${esc(a.name)}</strong>`;b.onclick=()=>openArea(a);host.appendChild(b);return{a,b,v:new THREE.Vector3(a.pos[0],a.id==='ind'?5.4:a.id==='agr'?4.6:3.4,a.pos[2])}});
+ // câmera orbital
+ let th=.55,ph=.92,rad=50;const tg=new THREE.Vector3(1,0,-2);
+ const place=()=>{cam.position.set(tg.x+rad*Math.sin(ph)*Math.sin(th),rad*Math.cos(ph),tg.z+rad*Math.sin(ph)*Math.cos(th));cam.lookAt(tg)};
+ let drag=null;R.domElement.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};R.domElement.setPointerCapture(e.pointerId)});
+ R.domElement.addEventListener('pointermove',e=>{if(!drag)return;th-=(e.clientX-drag.x)*.006;ph=Math.min(1.25,Math.max(.45,ph-(e.clientY-drag.y)*.004));drag={x:e.clientX,y:e.clientY}});
+ R.domElement.addEventListener('pointerup',()=>drag=null);
+ R.domElement.addEventListener('wheel',e=>{e.preventDefault();rad=Math.min(70,Math.max(18,rad+e.deltaY*.03))},{passive:false});
+ $('#zIn').onclick=()=>rad=Math.max(18,rad-5);$('#zOut').onclick=()=>rad=Math.min(70,rad+5);
+ const size=()=>{const w=host.clientWidth,h=host.clientHeight;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();if(w<700)rad=Math.max(rad,48)};
+ const ro=new ResizeObserver(size);ro.observe(host);size();
+ recolor=()=>{const d=S.skin==='dark';ground.material.color.set(d?0x4f7a3c:0x9ccc63);sc.fog.color.set(d?0x14323a:0xdfeee2);caneM.color.set(d?0x356b2a:0x4f9a3a)};
+ const t0=performance.now();
+ loop=()=>{if(!running)return;requestAnimationFrame(loop);const t=(performance.now()-t0)/1000;fork.position.x=-7+Math.sin(t*.6)*1.8;bar.rotation.x=0;fork.rotation.y=Math.cos(t*.6)>0?0:Math.PI;place();R.render(sc,cam);
+  const w=host.clientWidth,h=host.clientHeight;labels.forEach(l=>{const p=l.v.clone().project(cam);const sx=(p.x*.5+.5)*w,sy=(-p.y*.5+.5)*h;l.b.style.transform=`translate(${sx}px,${sy}px) translate(-50%,-100%)`;l.b.style.display=p.z<1?'':'none'})};
+ loop();
+}catch(err){host.innerHTML='<div style="padding:340px 20px 0;max-width:520px">O mapa 3D não abriu neste aparelho. Use a lista de áreas:</div>';AREAS.forEach(a=>{const b=document.createElement('button');b.className='chip';b.style.margin='4px 20px';b.textContent=a.name;b.onclick=()=>openArea(a);host.appendChild(b)})}
+
+/* ---------- guia ---------- */
+const TOUR=[
+ ['#intro','Bem-vindo à Trilha das ASTs','Aqui o líder escolhe a AST da equipe e apresenta passo a passo, como num DDS.'],
+ ['#map','Mapa da usina','Arraste para girar e role para aproximar. Clique na etiqueta de uma área para ver as ASTs dela.'],
+ ['#unit','Unidade','Troque entre Jaboticabal e Pereira Barreto.'],
+ ['#skinBtn','Tema','Alterne entre o tema claro e o escuro.'],
+ ['#tourBtn','Guia','Abra este guia de novo quando quiser.']
+];
+let ti=0;const tour=$('#tour');
+function tstep(){const [sel,t,p]=TOUR[ti],el=$(sel),r=el.getBoundingClientRect(),hl=$('#tHl'),c=$('#tCard');const pad=6,full=sel==='#map';
+ const R2=full?{left:innerWidth*.25,top:innerHeight*.3,width:innerWidth*.5,height:innerHeight*.45}:r;
+ Object.assign(hl.style,{left:R2.left-pad+'px',top:R2.top-pad+'px',width:R2.width+pad*2+'px',height:R2.height+pad*2+'px'});
+ $('#tT').textContent=t;$('#tP').textContent=p;$('#tNext').textContent=ti===TOUR.length-1?'Concluir':'Próximo';
+ const top=R2.top+R2.height+16;c.style.top=(top+180>innerHeight?Math.max(12,R2.top-190):top)+'px';c.style.left=Math.min(innerWidth-c.offsetWidth-12,Math.max(12,R2.left))+'px'}
+const tourOpen=()=>{ti=0;tour.classList.add('on');tstep()};
+$('#tourBtn').onclick=tourOpen;$('#tSkip').onclick=()=>tour.classList.remove('on');
+$('#tNext').onclick=()=>{if(++ti>=TOUR.length)tour.classList.remove('on');else tstep()};
+
+/* ---------- início ---------- */
+function start(d){if(d&&d.slide!=null)Object.assign(S,d);skin(S.skin||'light');document.querySelectorAll('#unit .chip').forEach(b=>b.classList.toggle('on',b.dataset.u===S.unit));stat();if(S.open)openPres(S.open)}
+hot&&hot.ready?hot.ready(start):start(hot&&hot.data||{});
+}
+</script>
+</body>
+</html>
