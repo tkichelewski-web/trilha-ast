@@ -927,6 +927,9 @@ AST17.ce=[
  ['A pé no armazém, fico onde quem dirige a empilhadeira consegue me ver.',true,'De colete refletivo e com atenção redobrada nas entradas e saídas.'],
  ['No fim do turno, posso deixar os garfos levantados se a empilhadeira ficar dentro do armazém.',false,'Baixe torre e garfos, puxe o freio, comandos em neutro, motor desligado e chave no local definido.']];
 const riscos=X=>{const m=new Map();X.etapas.forEach(et=>et.r.forEach(r=>{const o=m.get(r[0]);if(!o)m.set(r[0],{n:r[0],c:r[1],sev:r[2],ctl:[...r[3]]});else{if(r[2]==='hi')o.sev='hi';r[3].forEach(c=>{if(!o.ctl.includes(c))o.ctl.push(c)})}}));return [...m.values()]};
+const AREA_DIR={IND:'industria',AUT:'automotiva',AGR:'agricola'};
+// Vídeos organizados em videos/<unidade>/<área>/<código>.mp4 (ex.: videos/JB/industria/JB.IND-24.mp4)
+const vpath=X=>{const m=/^(JB|PB|PI)\.([A-Z]+)/.exec(X.video||'');return m?`videos/${m[1]}/${AREA_DIR[m[2]]||m[2].toLowerCase()}/${X.video}`:X.video;};
 const minAst=X=>(X.video?4:2)+riscos(X).filter(r=>r.sev==='hi').length*2+3;
 const sessMin=()=>5+S.sess.reduce((n,i)=>n+minAst(ASTS[i]),0);
 function build(ids){SL=[];
@@ -940,7 +943,7 @@ function build(ids){SL=[];
   if(0)add({kind:'cover',t:'1 min',lab:'Capa',h:()=>`<div class="hero"><div><p class="k">${tag}${esc(X.code)} · Rev. ${esc(X.rev)}</p><h2 class="big">${esc(X.title)}</h2><p class="lead">${esc(X.setor)} · ${esc(X.local)} · ${esc(X.unit)}</p>
    <div class="facts"><div><b>${X.etapas.length} etapas</b>da tarefa</div><div><b>${R.length} riscos</b>mapeados</div><div><b>${X.epis.length} EPIs</b>obrigatórios</div></div></div>${X.hero||FORK}</div>`,
    g:{a:'Apresente a tarefa.',d:`Agora vamos ver a ${X.code}: ${X.title}. Quem aqui faz essa tarefa?`}},id,qi);
-  add({kind:'video',t:X.video?'4 min':'1 min',lab:'Vídeo',h:()=>`<p class="k">${tag}${esc(X.code)} · Rev. ${esc(X.rev)} · ${esc(X.setor)}</p><h2 class="big">${esc(X.title)}</h2>${X.video?`<video class="vplay" controls playsinline preload="metadata" src="${esc(X.video)}"></video>`:`<div class="vid"><b>Vídeo da ${esc(X.code)} em produção</b><p>Enquanto o vídeo não fica pronto, a próxima tela mostra as etapas da tarefa.</p></div>`}`,
+  add({kind:'video',t:X.video?'4 min':'1 min',lab:'Vídeo',h:()=>`<p class="k">${tag}${esc(X.code)} · Rev. ${esc(X.rev)} · ${esc(X.setor)}</p><h2 class="big">${esc(X.title)}</h2>${X.video?`<video class="vplay" controls playsinline preload="metadata"><source src="${esc(vpath(X))}" type="video/mp4"><source src="${esc(X.video)}" type="video/mp4"></video>`:`<div class="vid"><b>Vídeo da ${esc(X.code)} em produção</b><p>Enquanto o vídeo não fica pronto, a próxima tela mostra as etapas da tarefa.</p></div>`}`,
    g:{a:'Passe o vídeo inteiro, sem pausar.',d:'No final pergunte: o que chamou mais atenção?'}},id,qi);
   const E=X.etapas;
   if(!X.video)add({kind:'steps',n:E.length,t:'2 min',lab:'Passo a passo',next:k=>k<E.length-1?'Próxima etapa':null,pos:k=>`Etapa ${k+1} de ${E.length}`,
