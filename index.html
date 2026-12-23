@@ -550,12 +550,12 @@ td button{border-radius:999px}
 .fh{display:flex;border:1.5px solid #222;margin-bottom:12px;color:#111}
 .fh .fl{width:165px;flex:none;display:flex;align-items:center;justify-content:center;padding:8px 10px;border-right:1px solid #222}
 .fh .flogo{width:100%;height:auto;display:block}
-.fh .fr{flex:1;display:flex;flex-direction:column}
+.fh .fr{flex:1;min-width:0;display:flex;flex-direction:column}
 .fh .ft{text-align:center;font-size:17px;padding:12px;border-bottom:1px solid #222}
 .fh .fm{display:flex;flex:1}.fh .fm>div{border-left:1px solid #222;padding:5px 8px;font-size:13px;display:flex;flex-direction:column;justify-content:center}
 .fh .fm>div:first-child{border-left:0}
-.fh .fa{width:104px;font-size:12.5px}.fh .ff{flex:1;text-align:center;align-items:center;white-space:nowrap;font-size:12px;padding:5px 4px}
-.fh .fc{width:80px;text-align:center;font-size:12px}.fh .fc b{display:block;font-size:13px}
+.fh .fa{width:96px;flex:none;font-size:12px}.fh .ff{flex:1 1 0;min-width:0;text-align:center;align-items:center;white-space:normal;overflow-wrap:anywhere;line-height:1.3;font-size:12px;padding:5px 6px}
+.fh .fc{width:70px;flex:none;text-align:center;font-size:12px}.fh .fc b{display:block;font-size:13px}
 .fbx{border:1.5px solid #222;padding:10px 12px}
 .fbx p{margin:4px 0 8px;font-size:13.5px}.fbx .fe{font-weight:700;font-size:14px}
 .fbx u{text-decoration:none;border-bottom:1px solid #222;display:inline-block;min-width:110px;padding:0 6px}
@@ -1051,7 +1051,7 @@ function sheet(){
  const hh=S.lider.h?S.lider.h.split(':'):null,hr=hh?`${hh[0]} / ${hh[1]}h`:'____ / ____';
  const ch=S.lider.c||'____ / ____';
  const rows=[...S.pres];const n=Math.max(30,Math.ceil(rows.length/30)*30);while(rows.length<n)rows.push(null);
- const head=pg=>`<div class="fh"><div class="fl">${LOGO_SVG}</div><div class="fr"><div class="ft">LISTA DE PRESENÇA</div><div class="fm"><div class="fa">Administração</div><div class="ff">Formulário - FO.AD.00.04.0005</div><div class="fc"><b>Revisão</b>9</div><div class="fc"><b>Emissão</b>21/12/2012</div><div class="fc"><b>Página</b>${pg} de 2</div></div></div></div>`;
+ const head=pg=>`<div class="fh"><div class="fl">${LOGO_SVG}</div><div class="fr"><div class="ft">LISTA DE PRESENÇA</div><div class="fm"><div class="fa">Administração</div><div class="ff"><span>Formulário -</span><span>FO.AD.00.04.0005</span></div><div class="fc"><b>Revisão</b>9</div><div class="fc"><b>Emissão</b>21/12/2012</div><div class="fc"><b>Página</b>${pg} de 2</div></div></div></div>`;
  const tit=A.title.toUpperCase();
  $('#ps').innerHTML=`<div class="fpg">${head(1)}
  <div class="fbx"><p class="fe">Evento: Treinamento de AST – Análise de Segurança da Tarefa</p>
