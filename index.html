@@ -1060,11 +1060,11 @@ function build(ids){SL=[];
 }
 function buildPres(){
 SL.push({nt:8,h:()=>`<p class="k">Lista de presença</p><h2 class="big">Quem participou hoje.</h2>${S.sess.length>1?`<div class="sessl"><b>Uma lista só para as ${S.sess.length} ASTs deste treinamento:</b>${S.sess.map(i=>`<span>${esc(ASTS[i].code)} · ${esc(ASTS[i].title)}</span>`).join('')}</div>`:''}
-<div class="lead" style="font-size:15px">Preencha os dados do instrutor e, depois, a matrícula de cada participante. Terceiro sem matrícula: digite o nome.</div>
-<form class="form" id="lForm" style="grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,.8fr)"><label>Instrutor (líder)<input id="lNome" autocomplete="off" value="${esc(S.lider.n)}"></label><label>Qualificação do instrutor<input id="lQual" autocomplete="off" placeholder="Ex.: Supervisor de armazém" value="${esc(S.lider.q||'')}"></label><label>Data<input id="lData" type="date" value="${esc(S.lider.d)}"></label><label>Horário<input id="lHora" type="time" value="${esc(S.lider.h||'')}"></label><label>Carga horária<input id="lCarga" autocomplete="off" placeholder="Ex.: 2 h" value="${esc(S.lider.c||'')}"></label></form>
+<div class="lead" style="font-size:15px">Digite a matrícula do instrutor (nome e qualificação aparecem sozinhos) e, depois, a matrícula de cada participante. Terceiro sem matrícula: digite o nome.</div>
+<form class="form" id="lForm" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr) minmax(0,.8fr)"><label>Matrícula do instrutor<input id="lMat" inputmode="numeric" autocomplete="off" placeholder="Ex.: 100231" value="${esc(S.lider.m||'')}"></label><label>Instrutor (líder)<input id="lNome" autocomplete="off" value="${esc(S.lider.n)}"></label><label>Qualificação do instrutor<input id="lQual" autocomplete="off" placeholder="Ex.: Supervisor de armazém" value="${esc(S.lider.q||'')}"></label><label>Data<input id="lData" type="date" value="${esc(S.lider.d)}"></label><label>Horário<input id="lHora" type="time" value="${esc(S.lider.h||'')}"></label><label>Carga horária<input id="lCarga" autocomplete="off" placeholder="Ex.: 2 h" value="${esc(S.lider.c||'')}"></label></form>
 <form class="form" id="pForm" style="grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) auto"><label>Matrícula<input id="fMat" inputmode="numeric" autocomplete="off" placeholder="Ex.: 100231"></label><label>Nome (só para terceiro sem matrícula)<input id="fNome" autocomplete="off"></label><button class="nav" type="submit">Adicionar</button></form>
-<p id="fMsg" style="margin:-4px 0 10px;font-size:13px;color:var(--mut)">Digite só a matrícula de cada colaborador: o nome certo vem do cadastro do RH. Terceiro sem matrícula: digite o nome. Depois imprima a lista para as assinaturas.</p>
-<table class="stack"><thead><tr><th>Matrícula</th><th>Nome</th><th></th></tr></thead><tbody>${S.pres.length?S.pres.map((p,i)=>`<tr><td data-l="Matrícula">${esc(p.m||'Terceiro')}</td><td data-l="Nome">${p.m?'<span style="color:var(--mut)">o colaborador escreve na folha</span>':esc(p.n)+' (terceiro)'}</td><td><button data-rm="${i}">Remover</button></td></tr>`).join(''):'<tr><td colspan="3" style="color:var(--mut)">Ninguém registrado ainda.</td></tr>'}</tbody></table>
+<p id="fMsg" style="margin:-4px 0 10px;font-size:13px;color:var(--mut)">Digite só a matrícula de cada colaborador: o nome e a função aparecem sozinhos, pelo cadastro do RH. Terceiro sem matrícula: digite o nome. Depois imprima a lista para as assinaturas.</p>
+<table class="stack"><thead><tr><th>Matrícula</th><th>Nome</th><th></th></tr></thead><tbody>${S.pres.length?S.pres.map((p,i)=>`<tr><td data-l="Matrícula">${esc(p.m||'Terceiro')}</td><td data-l="Nome">${p.m?(p.n?esc(p.n)+(p.f?'<span style="color:var(--mut)"> · '+esc(p.f)+'</span>':''):(p.ok===false?'<span style="color:var(--r)">matrícula não encontrada: o colaborador escreve o nome na folha</span>':'<span style="color:var(--mut)">o colaborador escreve na folha</span>')):esc(p.n)+' (terceiro)'}</td><td><button data-rm="${i}">Remover</button></td></tr>`).join(''):'<tr><td colspan="3" style="color:var(--mut)">Ninguém registrado ainda.</td></tr>'}</tbody></table>
 <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="nav" id="imp">Imprimir lista de presença</button><button class="nav ghost" id="prevw">Ver como fica impressa</button>${TD.sample?'<button class="nav" id="tdSend">Enviar lista assinada ao T&amp;D</button>':''}<button class="nav ghost" id="uniDl">Baixar lista para a UNI (Excel)</button></div>
 <div class="done" id="done"></div>`});
 }
@@ -1112,9 +1112,15 @@ stage.addEventListener('click',e=>{
 });
 stage.addEventListener('change',e=>{const T=e.target;if(T.id==='lNome'||T.id==='fNome'){T.value=nomeProprio(T.value);if(T.id==='lNome'){S.lider.n=T.value;snap()}}if(T.id==='lQual'||T.id==='fFun'){T.value=fraseCap(T.value);if(T.id==='lQual'){S.lider.q=T.value;snap()}}if(e.target.dataset.ck!=null){S.pchk[e.target.dataset.ck]=e.target.checked;snap()}if(e.target.id==='lData'){S.lider.d=e.target.value;snap()}if(e.target.id==='lHora'){S.lider.h=e.target.value;snap()}});
 const find=m=>null;
+/* busca de nome e cargo pela matrícula (função trilha_nome_por_matricula do Supabase do Hub: responde uma matrícula por vez) */
+const CAD={url:'https://umpctnchhmyvpjwxllaj.supabase.co/rest/v1/rpc/trilha_nome_por_matricula',key:'sb_publishable_lxiF04jATB1HMLINX-FvOg_3JOjXxrQ',memo:{}};
+function cargoFmt(v){const SIG=new Set(['SSMA','PCM','TI','RH','CIPA','SESMT','CCO','ETE','ETA','CQ','PPR','JB','PB','PI']);return String(v||'').trim().replace(/\s+/g,' ').split(' ').map((w,i)=>{const u=w.toUpperCase();if(/^(I|II|III|IV|V|VI|VII|VIII|IX|X)$/.test(u)||SIG.has(u)||(u.length<=3&&!/[AEIOUÁÉÍÓÚÂÊÔÃÕ]/.test(u)))return u;const l=w.toLocaleLowerCase('pt-BR');return i===0?l.charAt(0).toLocaleUpperCase('pt-BR')+l.slice(1):(MIN.has(l)?l:l)}).join(' ')}
+async function cadBusca(m){m=String(m||'').replace(/\D/g,'');if(m.length<4)return undefined;if(m in CAD.memo)return CAD.memo[m];
+ try{const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),6000);const r=await fetch(CAD.url,{method:'POST',headers:{apikey:CAD.key,Authorization:'Bearer '+CAD.key,'Content-Type':'application/json'},body:JSON.stringify({p_matricula:m}),signal:ctl.signal});clearTimeout(t);
+  if(!r.ok)return undefined;const j=await r.json();const v=Array.isArray(j)&&j[0]?j[0]:null;CAD.memo[m]=v;return v}catch(e){return undefined}}
 stage.addEventListener('input',e=>{const id=e.target.id,v=e.target.value.trim();
  if(id==='fMat'){const p=find(v),msg=$('#fMsg');if(p){$('#fNome').value=p[0];msg.textContent='Encontrado: '+p[0];msg.style.color='var(--g)'}}
- if(id==='lMat'){S.lider.m=v;const p=find(v);if(p){S.lider.n=p[0];$('#lNome').value=p[0]}snap()}
+ if(id==='lMat'){S.lider.m=v.replace(/\D/g,'');snap();clearTimeout(window.__lmT);const mv=S.lider.m;window.__lmT=setTimeout(()=>{if(mv.length<4)return;cadBusca(mv).then(r=>{if(S.lider.m!==mv||!r)return;S.lider.n=nomeProprio(r.nome);S.lider.q=cargoFmt(r.cargo||'');const a=$('#lNome'),b=$('#lQual');if(a)a.value=S.lider.n;if(b)b.value=S.lider.q;snap()})},500)}
  if(id==='lNome'){S.lider.n=v;snap()}
  if(id==='lQual'){S.lider.q=v;snap()}
  if(id==='lHora'){S.lider.h=v;snap()}
@@ -1122,10 +1128,14 @@ stage.addEventListener('input',e=>{const id=e.target.id,v=e.target.value.trim();
 });
 stage.addEventListener('submit',e=>{e.preventDefault();if(e.target.id!=='pForm')return;const m=$('#fMat').value.replace(/\D/g,''),n=$('#fNome').value.trim();if(!m&&!n){$('#fMsg').textContent='Digite a matrícula. Terceiro sem matrícula: digite o nome.';$('#fMsg').style.color='var(--r)';return}
  if(m&&S.pres.some(p=>p.m===m)){$('#fMsg').textContent='Essa matrícula já está na lista.';$('#fMsg').style.color='var(--r)';return}
- S.pres.push({m,n:m?'':nomeProprio(n),f:''});draw();stat();setTimeout(()=>$('#fMat').focus(),0)});
+ if(!m){S.pres.push({m:'',n:nomeProprio(n),f:''});draw();stat();setTimeout(()=>$('#fMat').focus(),0);return}
+ const msg=$('#fMsg');msg.textContent='Buscando a matrícula no cadastro…';msg.style.color='var(--mut)';
+ cadBusca(m).then(r=>{if(S.pres.some(p=>p.m===m))return;S.pres.push({m,n:r&&r.nome?nomeProprio(r.nome):'',f:r&&r.cargo?cargoFmt(r.cargo):'',ok:r?true:(r===null?false:undefined)});draw();stat();
+  const mm=$('#fMsg');if(mm){if(r===null){mm.textContent='Matrícula '+m+' não encontrada no cadastro. Confira o número; se estiver certo, o colaborador escreve o nome na folha.';mm.style.color='var(--r)'}else if(r){mm.textContent='Adicionado: '+nomeProprio(r.nome);mm.style.color='var(--g)'}}
+  setTimeout(()=>{const f=$('#fMat');f&&f.focus()},0)})});
 const MIN=new Set(['da','de','do','das','dos','e','di','du','del','van','von']);
 function nomeProprio(v){return String(v||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR').split(' ').map((w,i)=>w&&(i>0&&MIN.has(w)?w:w.split('-').map(x=>x.charAt(0).toLocaleUpperCase('pt-BR')+x.slice(1)).join('-'))).join(' ')}
-function fraseCap(v){v=String(v||'').trim().replace(/\s+/g,' ').toLocaleLowerCase('pt-BR');return v.charAt(0).toLocaleUpperCase('pt-BR')+v.slice(1)}
+function fraseCap(v){return cargoFmt(v)}
 function sheet(){
  const d=S.lider.d?S.lider.d.split('-'):null,dd=d?`${d[2]} / ${d[1]} / ${d[0].slice(2)}`:'____ / ____ / ____';
  const hh=S.lider.h?S.lider.h.split(':'):null,hr=hh?`${hh[0]} / ${hh[1]}h`:'____ / ____';
