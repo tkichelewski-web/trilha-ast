@@ -1065,7 +1065,7 @@ SL.push({nt:8,h:()=>`<p class="k">Lista de presença</p><h2 class="big">Quem par
 <form class="form" id="pForm" style="grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) auto"><label>Matrícula<input id="fMat" inputmode="numeric" autocomplete="off" placeholder="Ex.: 100231"></label><label>Nome (só para terceiro sem matrícula)<input id="fNome" autocomplete="off"></label><button class="nav" type="submit">Adicionar</button></form>
 <p id="fMsg" style="margin:-4px 0 10px;font-size:13px;color:var(--mut)">Digite só a matrícula de cada colaborador: o nome e a função aparecem sozinhos, pelo cadastro do RH. Terceiro sem matrícula: digite o nome. Depois imprima a lista para as assinaturas.</p>
 <table class="stack"><thead><tr><th>Matrícula</th><th>Nome</th><th></th></tr></thead><tbody>${S.pres.length?S.pres.map((p,i)=>`<tr><td data-l="Matrícula">${esc(p.m||'Terceiro')}</td><td data-l="Nome">${p.m?(p.n?esc(p.n)+(p.f?'<span style="color:var(--mut)"> · '+esc(p.f)+'</span>':''):(p.ok===false?'<span style="color:var(--r)">matrícula não encontrada: o colaborador escreve o nome na folha</span>':'<span style="color:var(--mut)">o colaborador escreve na folha</span>')):esc(p.n)+' (terceiro)'}</td><td><button data-rm="${i}">Remover</button></td></tr>`).join(''):'<tr><td colspan="3" style="color:var(--mut)">Ninguém registrado ainda.</td></tr>'}</tbody></table>
-<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="nav" id="imp">Imprimir lista de presença</button><button class="nav ghost" id="prevw">Ver como fica impressa</button>${TD.sample?'<button class="nav" id="tdSend">Enviar lista assinada ao T&amp;D</button>':''}<button class="nav ghost" id="uniDl">Baixar lista para a UNI (Excel)</button></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="nav" id="imp">Imprimir lista de presença</button><button class="nav ghost" id="prevw">Ver como fica impressa</button></div>
 <div class="done" id="done"></div>`});
 }
 
@@ -1108,7 +1108,7 @@ stage.addEventListener('click',e=>{
  else if(t.id==='prevw'){sheet();$('#pv').classList.add('on')}
  else{const d=$('#done');if(!S.pres.length){d.style.display='block';d.textContent='Adicione pelo menos um participante antes de imprimir.';return}
   sheet();try{window.print()}catch(err){}
-  d.style.display='block';d.textContent='Se a janela de impressão não abriu, é porque a visualização aqui no Claude bloqueia a impressão. Na versão do site de SSMA o botão abre a impressão normalmente. Use "Ver como fica impressa" para conferir.'}
+  d.style.display='none';}
 });
 stage.addEventListener('change',e=>{const T=e.target;if(T.id==='lNome'||T.id==='fNome'){T.value=nomeProprio(T.value);if(T.id==='lNome'){S.lider.n=T.value;snap()}}if(T.id==='lQual'||T.id==='fFun'){T.value=fraseCap(T.value);if(T.id==='lQual'){S.lider.q=T.value;snap()}}if(e.target.dataset.ck!=null){S.pchk[e.target.dataset.ck]=e.target.checked;snap()}if(e.target.id==='lData'){S.lider.d=e.target.value;snap()}if(e.target.id==='lHora'){S.lider.h=e.target.value;snap()}});
 const find=m=>null;
